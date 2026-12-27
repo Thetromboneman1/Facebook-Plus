@@ -86,9 +86,7 @@ static NSString *const kActionCheckUpdate = @"checkUpdate";
 static NSString *const kActionDownloads   = @"downloads";
 static NSString *const kActionLogExport  = @"logExport";
 static NSString *const kActionNotifyExport = @"notifyExport";
-#if FBP_DIAG
 static NSString *const kActionNotifyTest   = @"notifyTest";
-#endif
 static NSString *const kActionLogClear   = @"logClear";
 static NSString *const kActionPlusMode   = @"plusMode";
 
@@ -334,7 +332,6 @@ static UIImage *FBPSettingsIcon(NSString *name) {
     // asks for a height, and the labels fill it.
     [super layoutSubviews];
 
-#if FBP_DIAG
     // The card is the cell's own background, so both gaps are measured against
     // the cell. The accessory's own subview is reported too: a switch can draw
     // itself wider than the box it was given.
@@ -361,7 +358,6 @@ static UIImage *FBPSettingsIcon(NSString *name) {
                 self.bounds.size.width - CGRectGetMaxX(acc),
                 inner ? self.bounds.size.width - CGRectGetMaxX(innerRect) : -1.0);
     }
-#endif
 }
 
 - (void)prepareForReuse {
@@ -924,13 +920,11 @@ static NSArray *FBPNotifyDiagnosticSections(void) {
     NSMutableArray *actions = [NSMutableArray arrayWithObject:
         FBPActionRow(kActionNotifyExport, FBPL(@"row.notifyexport.title"),
                      FBPL(@"row.notifyexport.desc"), @"square.and.arrow.up", NO)];
-#if FBP_DIAG
     // Deliberately not localized: a diagnostic build is ours, and a string
     // nobody outside this room reads does not belong in seventeen catalogs.
     [actions addObject:FBPActionRow(kActionNotifyTest, @"Send Test Notification",
                                     @"Posts one through the app's own notification centre.",
                                     @"bell.badge.fill", NO)];
-#endif
     return @[
         FBPSection(nil, rows),
         FBPSection(footer, actions),
@@ -1032,6 +1026,7 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
                 FBPSwitchRow(FBPKeyNoSuggestedPages, FBPL(@"row.nosuggestedpages.title"), nil, @"group"),
                 FBPSwitchRow(FBPKeyNoSurveys, FBPL(@"row.nosurveys.title"), FBPL(@"row.nosurveys.desc"), @"magic"),
                 FBPSwitchRow(FBPKeyNoAILabels, FBPL(@"row.noailabels.title"), FBPL(@"row.noailabels.desc"), @"magic"),
+                FBPSwitchRow(FBPKeyStartupFeeds, FBPL(@"row.startupfeeds.title"), FBPL(@"row.startupfeeds.desc"), @"eye"),
                 FBPSwitchRow(FBPKeyKeepFeedPosition, FBPL(@"row.keepfeedposition.title"), FBPL(@"row.keepfeedposition.desc"), @"eye"),
                 FBPSwitchRow(FBPKeyNoAutoRefresh, FBPL(@"row.noautorefresh.title"), FBPL(@"row.noautorefresh.desc"), @"eye"),
                 FBPSwitchRow(FBPKeyNoSeenPosts, FBPL(@"row.noseenposts.title"), FBPL(@"row.noseenposts.desc"), @"eye"),
@@ -1055,6 +1050,8 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
             FBPSection(nil, @[
                 FBPSwitchRow(FBPKeyReelsPiPEnabled, FBPL(@"row.reelspip.title"), FBPL(@"row.reelspip.desc"), @"pip.enter"),
                 FBPSwitchRow(FBPKeyReelsCinema, FBPL(@"row.reelscinema.title"), FBPL(@"row.reelscinema.desc"), @"reels"),
+                FBPSwitchRow(FBPKeyReelsHideSeekBar, FBPL(@"row.reelshideseekbar.title"), FBPL(@"row.reelshideseekbar.desc"), @"reels"),
+                FBPSwitchRow(FBPKeyForceMaxQuality, FBPL(@"row.forcemaxquality.title"), FBPL(@"row.forcemaxquality.desc"), @"4k.tv"),
             ]),
         ]},
         @{ kRowTitle : FBPL(@"cat.confirm.title"), kRowDesc : FBPL(@"cat.confirm.summary"),
@@ -1103,7 +1100,11 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
             ]),
             FBPSection(nil, @[
                 FBPSwitchRow(FBPKeyGlassTabBar, FBPL(@"row.glasstabbar.title"), FBPL(@"row.glasstabbar.desc"), @"circle.hexagongrid"),
+                FBPSwitchRow(FBPKeyGlassNavBar, FBPL(@"row.glassnavbar.title"), FBPL(@"row.glassnavbar.desc"), @"menubar.rectangle"),
                 FBPSwitchRow(FBPKeyDisableHDR, FBPL(@"row.disablehdr.title"), FBPL(@"row.disablehdr.desc"), @"sun.max"),
+            ]),
+            FBPSection(FBPL(@"footer.hidetabs"), @[
+                FBPSwitchRow(FBPKeyHideReelsTab, FBPL(@"row.hidereelstab.title"), FBPL(@"row.hidereelstab.desc"), @"reels"),
             ]),
             FBPSection(nil, @[
                 FBPActionRow(kActionAppIcon, FBPL(@"row.appicon.title"), FBPL(@"row.appicon.desc"), @"app.badge.fill", NO),
@@ -1166,14 +1167,10 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
                            @"doc.text", nil),
                 FBPSwitchRow(FBPKeyLogsKeep, FBPL(@"row.logskeep.title"),
                              FBPL(@"row.logskeep.desc"), @"tray.and.arrow.down.fill"),
-#if FBP_DIAG
-                FBPSwitchRow(FBPKeyOLEDGreyDiag, FBPL(@"row.oledgreydiag.title"),
-                             FBPL(@"row.oledgreydiag.desc"), @"ladybug.fill"),
                 FBPSwitchRow(FBPKeyLogFeedUnits, FBPL(@"row.logfeedunits.title"),
                              FBPL(@"row.logfeedunits.desc"), @"ladybug.fill"),
                 FBPSwitchRow(FBPKeyLogKeychain, FBPL(@"row.logkeychain.title"),
                              FBPL(@"row.logkeychain.desc"), @"ladybug.fill"),
-#endif
             ]),
             FBPSection(nil, @[
                 FBPActionRow(kActionLogExport, FBPL(@"row.logexport.title"),
@@ -1239,6 +1236,21 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
 @implementation FBPSettingsDetailController {
     NSDictionary *_category;
     NSArray<NSDictionary *> *_sections;
+    // The cell a sheet was opened from, so it can point at it. Weak: the table
+    // owns it and may reuse it while the sheet is up.
+    __weak UIView *_sheetAnchor;
+}
+
+// On a phone an action sheet used to rise from the bottom edge and its source
+// went unread, so every sheet here named the middle of the screen. iOS 26 draws
+// one as a popover beside its source instead, which put them all in mid-air.
+static void FBPAnchorSheet(UIViewController *sheet, UIView *anchor, UIViewController *host) {
+    UIView *source = anchor.window ? anchor : host.view;
+    sheet.popoverPresentationController.sourceView = source;
+    sheet.popoverPresentationController.sourceRect =
+        anchor.window ? source.bounds
+                      : CGRectMake(CGRectGetMidX(source.bounds),
+                                   CGRectGetMidY(source.bounds), 0, 0);
 }
 
 - (instancetype)initWithCategory:(NSDictionary *)category {
@@ -1284,6 +1296,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
     // this is the guard for anything that reaches the delegate another way,
     // such as a keyboard or accessibility activation.
     if ([row[kRowDisabled] boolValue]) return;
+    _sheetAnchor = [tableView cellForRowAtIndexPath:indexPath];
     NSString *action = row[kRowKey];
 
     if ([action isEqualToString:kActionClearCache]) {
@@ -1307,12 +1320,10 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
         [self exportLogs];
     } else if ([action isEqualToString:kActionNotifyExport]) {
         [self exportNotificationReport];
-#if FBP_DIAG
     } else if ([action isEqualToString:kActionNotifyTest]) {
         [FBPNotifyDiagnostics sendTestNotification:^(NSString *message, BOOL ok) {
             [FBPToastManager.shared showMessage:message success:ok];
         }];
-#endif
     } else if ([action isEqualToString:kActionLogClear]) {
         FBPLogClear();
         // Rebuild the page so the "Recorded Lines" row drops to 0 at once, instead
@@ -1356,9 +1367,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
 
     // iPad: anchor the popover to the centre of the screen so it does not crash
     // for want of a source view.
-    sheet.popoverPresentationController.sourceView = self.view;
-    sheet.popoverPresentationController.sourceRect =
-        CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 0, 0);
+    FBPAnchorSheet(sheet, _sheetAnchor, self);
     [self presentViewController:sheet animated:YES completion:nil];
 }
 
@@ -1388,9 +1397,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
 
     // iPad: anchor the popover to the centre of the screen so it does not crash
     // for want of a source view.
-    sheet.popoverPresentationController.sourceView = self.view;
-    sheet.popoverPresentationController.sourceRect =
-        CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 0, 0);
+    FBPAnchorSheet(sheet, _sheetAnchor, self);
     [self presentViewController:sheet animated:YES completion:nil];
 }
 
@@ -1439,9 +1446,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
     }
     UIActivityViewController *share =
         [[UIActivityViewController alloc] initWithActivityItems:@[file] applicationActivities:nil];
-    share.popoverPresentationController.sourceView = self.view;
-    share.popoverPresentationController.sourceRect =
-        CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 0, 0);
+    FBPAnchorSheet(share, _sheetAnchor, self);
     [self presentViewController:share animated:YES completion:nil];
 }
 
@@ -1455,9 +1460,7 @@ static NSArray<NSDictionary *> *FBPCategories(void) {
     }
     UIActivityViewController *share =
         [[UIActivityViewController alloc] initWithActivityItems:@[file] applicationActivities:nil];
-    share.popoverPresentationController.sourceView = self.view;
-    share.popoverPresentationController.sourceRect =
-        CGRectMake(CGRectGetMidX(self.view.bounds), CGRectGetMidY(self.view.bounds), 0, 0);
+    FBPAnchorSheet(share, _sheetAnchor, self);
     [self presentViewController:share animated:YES completion:nil];
 }
 

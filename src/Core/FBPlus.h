@@ -56,6 +56,7 @@ extern NSString *const FBPKeyNoSuggestedPages;  // Remove "suggested pages for y
 extern NSString *const FBPKeyNoSurveys;         // Remove "are you interested in this post?" surveys
 extern NSString *const FBPKeyNoAILabels;        // Hide the "made with AI" badge
 extern NSString *const FBPKeyKeepFeedPosition;  // Come back to the feed where you left it
+extern NSString *const FBPKeyStartupFeeds;      // Open the Feeds page, newest first, at launch
 extern NSString *const FBPKeyNoSeenPosts;       // Keep posts already scrolled past out of the feed
 extern NSString *const FBPKeyNoAutoRefresh;     // Serve the feed that was left, not a fresh one
 extern NSString *const FBPKeyNoTelemetry;       // Hold back the background ad and usage reports
@@ -84,6 +85,7 @@ extern NSString *const FBPKeyDownloadQualityPicker;
 // Reels
 extern NSString *const FBPKeyReelsHideOverlay;  // Strip the Reels overlay (always on; no toggle)
 extern NSString *const FBPKeyReelsPiPEnabled;   // Show the Reels picture-in-picture button
+extern NSString *const FBPKeyReelsHideSeekBar;  // Keep the Reels seek bar off the screen
 extern NSString *const FBPKeyReelsCinema;       // Full-screen Reels: hide the tab bar and fill the gap
 
 // Stories
@@ -98,9 +100,11 @@ extern NSString *const FBPKeyOLEDDividers;      // Show the faint post separator
 extern NSString *const FBPKeyHideSidebarUpgrades;     // Hide the "Upgrades" row in the left menu
 extern NSString *const FBPKeyHideSidebarAlsoFromMeta; // Hide the "Also from Meta" row in the left menu
 extern NSString *const FBPKeyGlassTabBar;       // Liquid glass behind the floating tab bar (iOS 26+)
+extern NSString *const FBPKeyHideReelsTab;      // Take the Reels / Video tab out of the tab bar
+extern NSString *const FBPKeyGlassNavBar;       // Facebook's own floating glass navigation bar on the feed (iOS 26+)
 extern NSString *const FBPKeyDisableHDR;        // Force SDR rendering (clamp HDR photos and video)
 extern NSString *const FBPKeyFont;              // Chosen UI font family ("" / unset = original)
-extern NSString *const FBPKeyFontScale;         // Custom-font size multiplier ("" / unset = 1.0)
+extern NSString *const FBPKeyFontScale;         // Text size multiplier, any font ("" / unset = 1.0)
 
 // Facebook Plus
 extern NSString *const FBPKeyMetaPlus;          // Unlock paid subscriber benefits for preview
@@ -114,7 +118,6 @@ extern NSString *const FBPKeyLinksInSafari;     // Open external links in the de
 
 // Diagnostics
 extern NSString *const FBPKeyLogsKeep;          // keep the diagnostic log across launches
-extern NSString *const FBPKeyOLEDGreyDiag;      // log OLED surfaces left grey (FBP_DIAG only)
 // Sideload compatibility
 /// Pins keychain calls to the probed access group. SecRebinds.xm cannot see
 /// this header and reads the raw @c "keychainRebind" key: keep the two in step.
@@ -138,6 +141,7 @@ extern NSString *const FBPKeyLogKeychain;
 extern NSString *const FBPKeyNotifyUpdates;
 extern NSString *const FBPKeyAutoClearCache;    // Sweep the caches on every launch
 extern NSString *const FBPKeyCacheSchedule;     // Sweep on a UTC schedule instead: "off", "12" or "24" hours
+extern NSString *const FBPKeyForceMaxQuality;   // Play every video at the tallest rung its ladder carries
 extern NSString *const FBPKeyLanguage;          // In-tweak UI language ("" = English/Base, "fr", …)
 
 extern NSString *const FBPKeyIntroduced;        // Onboarding has been shown
@@ -196,6 +200,15 @@ extern NSString *const FBPAXNavSettingsButton;  // nav-settings-button
 extern "C" BOOL FBPClassDefinesSelector(Class _Nullable cls, SEL sel);
 #else
 extern BOOL FBPClassDefinesSelector(Class _Nullable cls, SEL sel);
+#endif
+
+#pragma mark - Memoized KVC
+
+/// -valueForKey:, with a miss remembered per class. See FBPlus.m.
+#ifdef __cplusplus
+extern "C" id _Nullable FBPMemoizedValueForKey(id object, NSString *key);
+#else
+extern id _Nullable FBPMemoizedValueForKey(id object, NSString *key);
 #endif
 
 #pragma mark - View tags
