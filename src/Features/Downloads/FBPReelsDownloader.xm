@@ -3,6 +3,7 @@
 #import "FBPPrefs.h"
 #import "FBPResources.h"
 #import "FBPDownloadVariants.h"
+#import "FBPReelsDownloader.h"
 #import "FBPDashDownload.h"
 #import "FBPDownloadStore.h"
 #import "FBPPhotoSave.h"
@@ -57,6 +58,10 @@ static NSString *gCurrentVideoID = nil;
 // accessor; comparing against the hook argument would risk a format mismatch
 // that silently rejected every refresh.
 static NSString *gCurrentItemVideoID = nil;
+
+// Captured beside the variants above: the fallback path has no item to ask, and
+// a live caught only when the live resolve happens to succeed is not caught.
+static BOOL gCurrentIsBroadcasting = NO;
 
 static void (*gOriginalHitTestLayoutSubviews)(
     id, SEL
@@ -276,6 +281,41 @@ static BOOL FBPCinemaWanted(void) {
     return [FBPPrefs.shared boolForKey:FBPKeyReelsCinema];
 }
 
+// A faded bar still reserves its strip of layout, and FBTabBarAndContentView's
+// own #252728 fill shows through it: the grey card under a reel. That view
+// cannot be hidden, it wraps the whole screen, but Facebook has a switch for
+// letting the content take the bar's space, and the reel then reaches the
+// bottom of the window. Measured on an iPhone SE: the content view goes from
+// 375x623 to 375x667, and the cell sizing above finally has the full height to
+// measure against.
+static __weak UIViewController *gExtendedTabBarOwner = nil;
+static BOOL gExtendedWasAlreadyOn = NO;
+
+static UIViewController *FBPTabBarContentController(UIView *root, NSInteger depth) {
+    if (!root || depth > 80) return nil;
+    if ([NSStringFromClass(root.class) isEqualToString:@"FBTabBarAndContentView"]) {
+        UIResponder *owner = root.nextResponder;
+        if ([owner isKindOfClass:UIViewController.class] &&
+            [owner respondsToSelector:@selector(setExtendViewBelowTabBar:)] &&
+            [owner respondsToSelector:@selector(extendViewBelowTabBar)]) {
+            return (UIViewController *)owner;
+        }
+    }
+    for (UIView *sub in root.subviews) {
+        UIViewController *found = FBPTabBarContentController(sub, depth + 1);
+        if (found) return found;
+    }
+    return nil;
+}
+
+static BOOL FBPContentReachesBottom(UIViewController *owner) {
+    return ((BOOL (*)(id, SEL))objc_msgSend)(owner, @selector(extendViewBelowTabBar));
+}
+
+static void FBPSetContentReachesBottom(UIViewController *owner, BOOL reaches) {
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(owner, @selector(setExtendViewBelowTabBar:), reaches);
+}
+
 // Fade the window's tab bar(s) out and remember them.
 static void FBPHideTabBars(UIWindow *window) {
     if (!window) return;
@@ -287,6 +327,13 @@ static void FBPHideTabBars(UIWindow *window) {
         bar.userInteractionEnabled = NO;
         bar.alpha = 0.0;
     }
+
+    if (gExtendedTabBarOwner) return;
+    UIViewController *owner = FBPTabBarContentController(window, 0);
+    if (!owner) return;
+    gExtendedTabBarOwner = owner;
+    gExtendedWasAlreadyOn = FBPContentReachesBottom(owner);
+    if (!gExtendedWasAlreadyOn) FBPSetContentReachesBottom(owner, YES);
 }
 
 // Cheap per-frame top-up: keep already-found bars faded without re-walking the
@@ -297,10 +344,23 @@ static void FBPReassertHiddenTabBars(void) {
     for (UIView *bar in gHiddenTabBars) {
         if (bar.window && bar.alpha > 0.01) bar.alpha = 0.0;
     }
+
+    // Written only once it has drifted back: the setter lays the container out
+    // again, so writing it every tick would cost a layout pass per frame.
+    UIViewController *owner = gExtendedTabBarOwner;
+    if (owner && !FBPContentReachesBottom(owner)) FBPSetContentReachesBottom(owner, YES);
 }
 
 // Restore every faded tab bar and forget them.
 static void FBPShowTabBars(void) {
+    // Before the early return below: the bar's space has to come back even on
+    // a path that found nothing to fade.
+    if (UIViewController *owner = gExtendedTabBarOwner) {
+        if (!gExtendedWasAlreadyOn) FBPSetContentReachesBottom(owner, NO);
+        gExtendedTabBarOwner = nil;
+        gExtendedWasAlreadyOn = NO;
+    }
+
     if (!gHiddenTabBars || gHiddenTabBars.count == 0) return;
     for (UIView *bar in gHiddenTabBars) {
         bar.alpha = 1.0;
@@ -444,6 +504,18 @@ FBPTopViewController(void) {
 
 // The tweak's own card rather than a UIAlertController: it is what the rest of
 // the tweak shows, and it needs no view controller to present from.
+// "Facebook Plus" centred above the message: FBPAlert owns its own layout, so
+// the title stays centred on an iOS that lays a UIAlertController out leading.
+static void FBPShowDownloadMessage(NSString *message) {
+    [FBPAlert showWithTitle:FBPL(@"download.appName")
+                    message:message
+                cancelTitle:nil
+               confirmTitle:FBPL(@"common.ok")
+                destructive:NO
+                  onConfirm:nil
+                   onCancel:nil];
+}
+
 static void FBPShowPiPMessage(NSString *message) {
     [FBPAlert showWithTitle:FBPL(@"row.reelspip.title")
                     message:message
@@ -669,14 +741,100 @@ static NSError *FBPReelError(NSString *message) {
 
 #pragma mark Destination
 
-/// The same name, in the same directory, as this file has always used — so the
-/// asset Photos ends up with is indistinguishable from one saved before any of
-/// this existed, right down to its originalFilename.
+/// How much of a caption the name carries. Facebook puts whole paragraphs in
+/// this field on some surfaces, and a name is read at a glance or not at all.
+static const NSUInteger kFBPReelNameLimit = 64;
+
+/// Marks the per-job directories below as ours, so cleanup never reaches past
+/// one into the temporary directory itself.
+static NSString *const kFBPReelJobDirectoryPrefix = @"FBP-Reel-Job-";
+
+/// The caption, cut to something a filesystem will take. Photos reads the saved
+/// file's own name as the asset's originalFilename, so this is the name the user
+/// is left with.
 ///
-/// The job identifier is mixed in because several downloads can now be in
-/// flight: two taps on the same Reel would otherwise race for one path, and the
-/// second would delete the first's file out from under it.
+/// Returns nil for a caption that is empty, or that was nothing but characters
+/// this has to drop — the caller then falls back to the old identifier name.
+static NSString *FBPReelCaptionStem(NSString *caption) {
+    if (caption.length == 0) return nil;
+
+    // The separators of this volume and of the ones a file may be copied to,
+    // plus the control characters, which no name has a use for.
+    NSMutableCharacterSet *unsafe = [NSMutableCharacterSet new];
+    [unsafe formUnionWithCharacterSet:
+        [NSCharacterSet characterSetWithCharactersInString:@"/\\:*?\"<>|"]];
+    [unsafe formUnionWithCharacterSet:NSCharacterSet.controlCharacterSet];
+    [unsafe formUnionWithCharacterSet:NSCharacterSet.newlineCharacterSet];
+
+    NSString *stem = [[caption componentsSeparatedByCharactersInSet:unsafe]
+                         componentsJoinedByString:@" "];
+    stem = [stem stringByReplacingOccurrencesOfString:@" {2,}"
+                                           withString:@" "
+                                              options:NSRegularExpressionSearch
+                                                range:NSMakeRange(0, stem.length)];
+    stem = [stem stringByTrimmingCharactersInSet:
+                NSCharacterSet.whitespaceAndNewlineCharacterSet];
+
+    if (stem.length > kFBPReelNameLimit) {
+        // Cut on a character boundary, not a unit one: these captions are as
+        // often Bengali or emoji as not, and half a conjunct or half a flag is
+        // a name the user cannot read back.
+        stem = [stem substringToIndex:
+            [stem rangeOfComposedCharacterSequenceAtIndex:kFBPReelNameLimit].location];
+        stem = [stem stringByTrimmingCharactersInSet:
+                    NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    }
+
+    // A leading dot hides the file from the very tools used to work out why a
+    // save failed, and a trailing one lands next to the extension's own.
+    stem = [stem stringByTrimmingCharactersInSet:
+                [NSCharacterSet characterSetWithCharactersInString:@". "]];
+
+    return stem.length ? stem : nil;
+}
+
+/// The finished file and, where there is one, the directory held for it alone.
+/// An empty directory per download left behind in tmp is litter the user can
+/// neither see nor clear.
+static void FBPReelRemoveOutput(NSURL *fileURL) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    [fm removeItemAtURL:fileURL error:nil];
+
+    NSURL *parent = fileURL.URLByDeletingLastPathComponent;
+    if ([parent.lastPathComponent hasPrefix:kFBPReelJobDirectoryPrefix]) {
+        [fm removeItemAtURL:parent error:nil];
+    }
+}
+
+/// Named for the video's own caption where it has one, because a folder of
+/// FBP-Reel-<id> files says nothing about what is in them.
+///
+/// The uniqueness moved into a directory of its own per job. Several downloads
+/// can be in flight, and two taps on the same Reel would otherwise race for one
+/// path and the second would delete the first's file out from under it — but
+/// mixing the identifier into the name would put it in front of the user in
+/// Photos, which is the whole thing being fixed.
+///
+/// No caption, or no directory: the name this file has always used, so the
+/// asset is indistinguishable from one saved before any of this existed.
 - (NSURL *)outputURL {
+    NSString *stem = FBPReelCaptionStem(self.job.title);
+    NSString *jobDirectory =
+        self.job.identifier.length
+            ? [NSTemporaryDirectory() stringByAppendingPathComponent:
+                  [kFBPReelJobDirectoryPrefix stringByAppendingString:self.job.identifier]]
+            : nil;
+
+    if (stem && jobDirectory &&
+        [NSFileManager.defaultManager createDirectoryAtPath:jobDirectory
+                               withIntermediateDirectories:YES
+                                                attributes:nil
+                                                     error:NULL]) {
+        return [NSURL fileURLWithPath:
+            [jobDirectory stringByAppendingPathComponent:
+                [stem stringByAppendingPathExtension:@"mp4"]]];
+    }
+
     NSString *filename =
         [NSString stringWithFormat:@"FBP-Reel-%@-%@.mp4",
                                    self.videoID ?: @"unknown",
@@ -702,7 +860,7 @@ static NSError *FBPReelError(NSString *message) {
         assetIdentifier = request.placeholderForCreatedAsset.localIdentifier;
 
     }, ^(BOOL success, NSError *error) {
-        [[NSFileManager defaultManager] removeItemAtURL:fileURL error:nil];
+        FBPReelRemoveOutput(fileURL);
 
         if (success) {
             [FBPDownloadStore.shared job:self.job
@@ -892,6 +1050,19 @@ static FBPDownloadJobStage FBPReelStageForDashStage(FBPDashDownloadStage stage) 
 
 @end
 
+// The Video tab's player hands its downloads to the same task: the surfaces
+// differ in how a playback controller is found and where the button sits, not
+// in how a file is fetched, muxed and saved.
+void FBPStartVideoDownload(FBPDownloadVariant *variant,
+                           NSString *videoID,
+                           NSString *title,
+                           NSURL *thumbnailURL) {
+    [FBPReelDownloadTask startWithVariant:variant
+                                  videoID:videoID
+                                    title:title
+                             thumbnailURL:thumbnailURL];
+}
+
 #pragma mark - Active playback fallback
 
 static id FBPObjectIvar(id object, const char *name) {
@@ -915,6 +1086,49 @@ static id FBPObjectIvar(id object, const char *name) {
     }
 
     return nil;
+}
+
+/// What Facebook's own identifier calls the Reel's description: set on the
+/// caption's rich-text view and on the accessible wrapper around it.
+static NSString *const kFBPReelCaptionIdentifier = @"fbreels-description";
+
+/// The Reel's caption, read off the overlay the user is looking at.
+///
+/// Nothing on the playback side carries it. FBVideoPlaybackItem does have a
+/// -title, which is what this used to ask for, but on Reels it is empty: the
+/// item holds -owner, the page's name, and the caption is not in it, nor in the
+/// playback controller's asset metadata or its graph media store. The
+/// ComponentKit view that draws it is the only place it can be had.
+///
+/// Two cells are realized at once through a swipe, so the match nearest the
+/// middle of the screen wins — that is the Reel whose button was tapped.
+static NSString *FBPReelCaptionFromOverlay(UIViewController *playerVC) {
+    UIView *root = playerVC.viewIfLoaded;
+    if (!root) return nil;
+
+    CGFloat middle = CGRectGetMidY(UIScreen.mainScreen.bounds);
+    NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:root];
+    UIView *nearest = nil;
+    CGFloat nearestDistance = CGFLOAT_MAX;
+
+    while (queue.count) {
+        UIView *view = queue.firstObject;
+        [queue removeObjectAtIndex:0];
+        [queue addObjectsFromArray:view.subviews];
+
+        if (view.hidden || !view.window) continue;
+        if (![view.accessibilityIdentifier hasPrefix:kFBPReelCaptionIdentifier]) continue;
+        if (view.accessibilityLabel.length == 0) continue;
+
+        CGFloat distance =
+            ABS(CGRectGetMidY([view convertRect:view.bounds toView:nil]) - middle);
+        if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearest = view;
+        }
+    }
+
+    return nearest.accessibilityLabel;
 }
 
 /// Walk from the tapped button to Facebook's live playback controller and
@@ -1066,6 +1280,24 @@ static void FBPUpdateHideOverlayButtonIcon(UIButton *button);
     UIViewController *owner = nil;
     FBPDownloadSource *live = FBPResolveActivePlayback(sender, &owner);
 
+    // Reels carries live broadcasts too, and a running one is refused here as it
+    // is in the Video player: said rather than hidden, because a broadcast ends
+    // while it is being watched and a button that came and went would read as a
+    // glitch.
+    // The live item answers where there is one; where the resolve gave nothing
+    // the flag captured at didStartPlayback does, so a tap that falls back to
+    // the captured variants is not also falling back to no check at all.
+    BOOL broadcasting = live.item
+                            ? FBPDownloadItemIsBroadcastingNow(live.item)
+                            : gCurrentIsBroadcasting;
+    if (live.item) gCurrentIsBroadcasting = broadcasting;
+
+    if (broadcasting) {
+        FBPShowDownloadMessage(FBPL(@"download.live.running"));
+        FBPTraceFire("downloads.reels.live.refused");
+        return;
+    }
+
     if (live &&
         (!itemVideoID || !live.videoID ||
          [live.videoID isEqualToString:itemVideoID])) {
@@ -1097,9 +1329,13 @@ static void FBPUpdateHideOverlayButtonIcon(UIButton *button);
     NSString *downloadID = [videoID copy];
 
     // Carried into the job so the download manager's row can show the video's
-    // own title and poster frame instead of a bare "Reel". Both are nil on
-    // plenty of real content, and nil is fine — the row falls back.
+    // own title and poster frame instead of a bare "Reel", and so the saved file
+    // is named after the caption. Both are nil on plenty of real content, and
+    // nil is fine — the row and the filename both fall back.
     NSString *mediaTitle = [live.mediaTitle copy];
+    if (mediaTitle.length == 0) {
+        mediaTitle = FBPReelCaptionFromOverlay(owner ?: gMediaOwnerPlayerVC);
+    }
     NSURL *thumbnailURL = [live.thumbnailURL copy];
 
     // Re-resolve on the pick, not just on the tap: the sheet can sit open while
@@ -2163,6 +2399,7 @@ FBPDidStartPlayback(
         gCurrentVariants = source.variants;
         gCurrentVideoID = [newID copy];
         gCurrentItemVideoID = [source.videoID copy];
+        gCurrentIsBroadcasting = FBPDownloadItemIsBroadcastingNow(source.item);
         gMediaOwnerPlayerVC = self;
     }
 }
@@ -2187,6 +2424,7 @@ FBPPlayerViewWillAppear(
             gCurrentVariants = nil;
             gCurrentVideoID = nil;
             gCurrentItemVideoID = nil;
+            gCurrentIsBroadcasting = NO;
             gMediaOwnerPlayerVC = nil;
         }
     }
@@ -2228,6 +2466,7 @@ FBPPlayerViewDidDisappear(
             gCurrentVariants = nil;
             gCurrentVideoID = nil;
             gCurrentItemVideoID = nil;
+            gCurrentIsBroadcasting = NO;
             gMediaOwnerPlayerVC = nil;
         }
     }

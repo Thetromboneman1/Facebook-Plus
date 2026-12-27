@@ -492,10 +492,36 @@ It contains only:
 - `src/PluginsInject/Paths.mm` — resolves the signer's real App-Group container
   from the live entitlements (shared with the main tweak);
 - `src/PluginsInject/PluginsInject.mm`, `SecRebinds.xm`, `fishhook/fishhook.c` —
-  the keychain access-group probe and the `SecItem*` rebinds (shared).
+  the keychain access-group probe and the `SecItem*` rebinds (shared);
+- `src/PluginsInject/GroupDefaultsMirror.xm` — the app's group defaults carried
+  to the extension (shared), and the only file here with a logos `%hook`;
+- `src/Core/FBPTrace.m` — the shared log, in every build (shared).
 
-It links **Foundation, Security and MobileCoreServices only**: no UIKit, no
-settings, toast, font or feature code, no Cydia Substrate. About **70 KB**.
+It links **Foundation, Security and MobileCoreServices**, no UIKit and none of
+the settings, toast, font or feature code. About **130 KB**.
+
+> [!IMPORTANT]
+> It also links **CydiaSubstrate**, because `GroupDefaultsMirror.xm` carries a
+> `%hook`. theos writes that dependency as the ABSOLUTE path
+> `/Library/Frameworks/CydiaSubstrate.framework/CydiaSubstrate`, which no
+> sideloaded device has, and an `LC_RPATH` cannot rescue an absolute path.
+> Left that way, dyld kills the whole extension at launch —
+> `termination.namespace "DYLD"`, `indicator "Library missing"` — before a line
+> of this dylib runs, and `--weak` on the appex's load command does not help,
+> since weak covers a missing dylib and not a missing dependency OF that dylib.
+> `cyan` already rewrites the path to `@rpath` for the tweaks **it** injects,
+> which is why the main binary is fine; a dylib added afterwards with
+> `insert_dylib` never passes through it. `build.py` now does the same rewrite
+> itself (`ExtensionBridge._point_substrate_at_the_bundle`) and warns if any
+> absolute `/Library/` dependency survives. Check it on the copy **inside the
+> appex in the built IPA**, not on `packages/FBPNotifyBridge.dylib`, which is
+> the pre-injection copy:
+>
+> ```bash
+> otool -L .../PlugIns/NotificationServiceExtension.appex/FBPNotifyBridge.dylib
+> # @rpath/CydiaSubstrate.framework/CydiaSubstrate     <- right
+> # /Library/Frameworks/CydiaSubstrate.framework/...   <- the extension will not launch
+> ```
 
 ### Why it is not just the whole tweak
 
@@ -689,21 +715,27 @@ to `zsign`, so the local device test exercises the extension-injection path too.
 
 ### Tracing it on a device
 
-`FBP_DIAG=1` compiles an `os_log` trace into both this dylib and the main tweak —
-the access group each process resolved and *how*, every container redirect, every
-`SecItem*` call with its requested group and `OSStatus`, the notification request
-and the content finally handed back, and the notifications-list load shape:
+**Everything traces now, release builds included.** There is no diagnostic
+build left to forget: the trace is compiled unconditionally across the tweak
+and both extension shims, and what it records is chosen at runtime by the
+switches on the settings page's Logs screen. An extension gets no console of
+its own and cannot be attached to from that page, so a trace that exists only
+in a diagnostic build is a trace nobody has when it matters.
+
+What it records: the access group this process resolved and *how*, every
+container redirect, every `SecItem*` call with its requested group and
+`OSStatus`, the notification request and the content finally handed back.
+A notification's own title and body are named, and the **keys** of its payload,
+never a payload value.
 
 ```bash
-make FBP_DIAG=1
-make -C FBPNotifyBridge/src FBP_DIAG=1 FINALPACKAGE=1
-FBP_DIAG=1 python3 build.py --install
-idevicesyslog | grep FBPDIAG     # or Console.app, subsystem com.shajon.fbplus
+idevicesyslog -u <udid> -m FBPDIAG     # or Console.app, subsystem com.shajon.fbplus
 ```
 
-A diagnostic build is ~90 KB instead of 70 KB. **Keep it out of releases** — the
-lines name keychain services and container paths. The settings page's log export
-is the easier route: **Settings → Logs → Export**.
+Easier still, and the same lines: **Settings → Logs → Export**. The extension
+writes into the app's own log file in the shared App-Group container, and its
+lines are prefixed with the extension's name, so
+`[NotificationServiceExtension]` tells them from the app's.
 
 ---
 
@@ -716,7 +748,7 @@ being fixed one at a time rather than in one sweep.
 |---|---|---|
 | **Mark all as read is slow** | On the notifications page the rows do not turn read at once; they do a while later. Whether the page hooks cause it is **untested** — the one capture that could have said was taken with both toggles on. The index-based row update was suspected and cleared: `_handleConsistencyUpdateForNotification:sourceStatus:` searches for the index and compares it against `NSNotFound`, so reordering the backing array does not corrupt it. | `FBPNotifListSort.xm`, `FBPNotifListOrder.xm` |
 | **Nothing is posted while the app is in use** | Deliberate, but it means a notification that arrives while the user is in the app is held until some later load rather than shown when they put the phone down. | `fbpNotifyPost` |
-| **A burst loses its tail for a minute** | The refresh is asked for at most once a minute, so the second and third push of a burst wait. Without the throttle every push would be a network round trip. | `fbpAskNotificationListToRefresh` |
+| **The end of a burst can be up to 20 seconds late** | The refresh is asked for at most once every 20 seconds, since every ask is a network round trip. A push that lands inside that window is covered by one more ask at the end of it, with the process held awake until then. If iOS suspends the process anyway, that ask runs the next time it wakes. The held ask has not been measured on a device. | `fbpAskAgainAfter` |
 | **A wake with no rows in hand asks for nothing** | The first guard. It leans on Facebook refreshing by itself on a cold launch, which it does, but a wake that is neither cold nor holding rows posts nothing. | same |
 | **The banner has no title** | The whole sentence is the body, so iOS draws the app name as the header. It reads like Facebook's own, but a title would read better. | same |
 | **None of it is tested on a jailbroken install** | The redirect layer stands down there and the device has been off the network for every build since this work started, so the whole chain is unmeasured on original entitlements. | — |

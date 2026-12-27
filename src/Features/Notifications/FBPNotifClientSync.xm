@@ -124,20 +124,59 @@ static void fbpRecordRefreshArguments(NSInteger reason, NSUInteger loadSize, NSS
 	        (unsigned long)loadSize);
 }
 
+// The least time between two asks. Under the half minute or so iOS lets a woken
+// process run, so an ask put off to the end of it still happens.
+static const NSTimeInterval kRefreshSpacing = 20;
+// How long the process is then held for the answer, a network round trip.
+static const NSTimeInterval kRefreshAnswerTime = 5;
+
+static void fbpReadNotificationList(NSString *when);
+
+/// One more ask when the spacing allows it, on behalf of every push that landed
+/// inside it: without it the end of a burst waits for the next push or for the
+/// app to be opened. It goes back through the read, so every guard there is
+/// checked again. If iOS suspends the process first the ask is late, not lost.
+static void fbpAskAgainAfter(NSTimeInterval wait) {
+	static BOOL pending = NO;
+	if (pending) return;
+	pending = YES;
+
+	UIApplication *app = UIApplication.sharedApplication;
+	__block UIBackgroundTaskIdentifier task = UIBackgroundTaskInvalid;
+	void (^release)(void) = ^{
+		if (task == UIBackgroundTaskInvalid) return;
+		UIBackgroundTaskIdentifier held = task;
+		task = UIBackgroundTaskInvalid;
+		[app endBackgroundTask:held];
+	};
+	task = [app beginBackgroundTaskWithName:@"FBPlusNotificationTail" expirationHandler:release];
+	FBPDiag(@"notify", @"list refresh: asking again in %.0fs", wait);
+
+	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)),
+	               dispatch_get_main_queue(), ^{
+		pending = NO;
+		fbpReadNotificationList(@"for the pushes held off");
+		dispatch_after(
+			dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kRefreshAnswerTime * NSEC_PER_SEC)),
+			dispatch_get_main_queue(), release);
+	});
+}
+
 /// Asks the notifications list for the refresh Facebook itself last asked for.
 ///
 /// A refresh of our own invention was tried before and emptied the user's list,
 /// so none is invented here: with no arguments recorded, nothing is asked. It
 /// is guarded by rows already being in hand, so a list this empties cannot be
-/// emptied twice, by a minute's throttle, since pushes arrive in bursts, and by
-/// never clearing the cache. FBPNotifyBridge's README has the measurements.
+/// emptied twice, by a spacing between asks, since pushes arrive in bursts, and
+/// by never clearing the cache. FBPNotifyBridge's README has the measurements.
 static void fbpAskNotificationListToRefresh(id loader) {
 	if (!gRefreshAskable) return;
 
 	static NSTimeInterval lastAsk = 0;
 	NSTimeInterval now = NSDate.timeIntervalSinceReferenceDate;
-	if (lastAsk > 0 && now - lastAsk < 60) {
+	if (lastAsk > 0 && now >= lastAsk && now - lastAsk < kRefreshSpacing) {
 		FBPDiag(@"notify", @"list refresh: asked %.0fs ago, holding off", now - lastAsk);
+		fbpAskAgainAfter(kRefreshSpacing - (now - lastAsk) + 0.5);
 		return;
 	}
 
@@ -166,7 +205,7 @@ static void fbpAskNotificationListToRefresh(id loader) {
 /// alive holds the rows it had and no new ones, and no refresh of Facebook's
 /// own follows the push, so nothing is posted until the app is next opened.
 /// That is the gap this read closes, through fbpAskNotificationListToRefresh.
-static void fbpReadNotificationListOnPush(void) {
+static void fbpReadNotificationList(NSString *when) {
 	// Background only, and Inactive counts as in front: a cold launch is
 	// Inactive, not Active.
 	UIApplicationState state = UIApplication.sharedApplication.applicationState;
@@ -202,8 +241,8 @@ static void fbpReadNotificationListOnPush(void) {
 		id loader = manager ? [manager valueForKey:@"_notificationsDataLoader"] : nil;
 		NSArray *rows = ((id (*)(id, SEL))objc_msgSend)(loader, @selector(notificationRows));
 		NSUInteger held = [rows isKindOfClass:NSArray.class] ? rows.count : 0;
-		FBPDiag(@"notify", @"list read: %lu row(s) in hand when the push arrived",
-		        (unsigned long)held);
+		FBPDiag(@"notify", @"list read: %lu row(s) in hand %@",
+		        (unsigned long)held, when);
 		if (held > 0) fbpAskNotificationListToRefresh(loader);
 	} @catch (NSException *exception) {
 		FBPDiagFail(@"notify", @"list read: threw %@", exception.name);
@@ -261,7 +300,7 @@ static FBPClientSyncListener *gListener;
 static void fbpRunClientSync(id observer, NSString *pnid) {
 	FBPDiag(@"notify", @"client sync: driven by us (pnid %@)", pnid ?: @"(none)");
 	// Read only. Asking the list to reload here emptied it; see above.
-	fbpReadNotificationListOnPush();
+	fbpReadNotificationList(@"when the push arrived");
 
 	if (!FBPEnabled(FBPKeyNotifClientSync)) {
 		FBPDiag(@"notify", @"client sync: disabled in settings");
@@ -464,7 +503,6 @@ static BOOL fbpIsBadgeUpdatePush(NSDictionary *userInfo) {
 // the payload, which the narrower initWithSession: hooks miss.
 
 
-#if FBP_DIAG
 
 /// One field of a push row, short enough to sit on a log line.
 static NSString *fbpAnswerFieldValue(id owner, NSString *key) {
@@ -519,9 +557,7 @@ static NSString *fbpDescribeResult(id value) {
 	return line;
 }
 
-#endif
 
-#if FBP_DIAG
 
 // Kept in a group of its own because it is installed only when the selector
 // exists. Logos creates a method it cannot find rather than failing, so a hook
@@ -581,7 +617,6 @@ static NSString *fbpDescribeResult(id value) {
 
 %end  // group FBPClientSyncAnswer
 
-#endif
 
 %group FBPSessionCapture
 
@@ -651,7 +686,6 @@ static NSString *fbpDescribeResult(id value) {
 	FBPDiag(@"notify", @"client sync: hook installed");
 	%init(FBPClientSync);
 
-#if FBP_DIAG
 	// Only where Facebook still declares it: see the group's own comment.
 	SEL request =
 		@selector(FBPushNotifClientSyncGraphQLNetworkRequestWithTrigger:completionHandler:queue:);
@@ -695,7 +729,6 @@ static NSString *fbpDescribeResult(id value) {
 			FBPDiagFail(@"notify", @"%@ (8s after launch)", off);
 		});
 	}
-#endif
 
 	// Both selectors take (NSInteger, NSUInteger, BOOL). Calling one that does
 	// not would corrupt its arguments, so the encoding is compared rather than

@@ -26,18 +26,21 @@
     </tr>
   </thead>
   <tbody>
-    <tr><td nowrap rowspan="5">🎨 <b>Appearance</b></td><td>OLED dark mode (true black) that follows your iOS Light / Dark setting, with an option to hide post dividers for a fully black feed</td></tr>
+    <tr><td nowrap rowspan="7">🎨 <b>Appearance</b></td><td>OLED dark mode (true black) that follows your iOS Light / Dark setting, with an option to hide post dividers for a fully black feed</td></tr>
     <tr><td>Disable HDR: force SDR rendering across all EDR paths, tone-mapping video layers to SDR and disabling HDR image views. On by default, because Facebook drives the display's EDR headroom for an HDR reel, so leaving and re-entering the app swings the brightness back and forth</td></tr>
     <tr><td>Alternate app icons</td></tr>
-    <tr><td>Custom fonts from a bundled or imported <code>.ttf</code>/<code>.otf</code>, with adjustable size</td></tr>
+    <tr><td>Custom fonts from a bundled or imported <code>.ttf</code>/<code>.otf</code>, and an adjustable text size for any font, Facebook's own included</td></tr>
     <tr><td>Liquid Glass tab bar: the frosted material iOS 26 draws, in place of the solid pill (older versions keep the solid bar)</td></tr>
+    <tr><td>Hide the Reels tab from the tab bar; links into Reels still open</td></tr>
+    <tr><td>Liquid Glass navigation bar (off by default): Facebook's own floating glass buttons at the top of the feed once the full bar has scrolled away, on iOS 26 and phones without a home button</td></tr>
     <tr><td nowrap rowspan="2">🔊 <b>Audio</b></td><td>Keep Other Apps' Audio: passive feed videos stay muted so music or a podcast keeps playing, while a deliberate tap on a video, Reel or Story takes the sound</td></tr>
     <tr><td>A Reel carries on playing when you pull down Control Center or the notification panel, instead of stopping the moment the app is no longer in front, and without Facebook taking over the Dynamic Island as the now-playing app</td></tr>
     <tr><td nowrap>🧹 <b>Cache</b></td><td>Scheduled automatic cache cleanup (every 12h, 24h, or off) running safely at startup without breaking feed pagination or deleting user sessions</td></tr>
     <tr><td nowrap>📞 <b>Calls</b></td><td>Silently block incoming VoIP and Messenger calls</td></tr>
     <tr><td nowrap rowspan="2">✅ <b>Confirmations</b></td><td>Opt-in prompts that catch accidental taps, with Cancel to stop the action</td></tr>
     <tr><td>Covers Like, Comment, Share, Post, Friend request and Follow / Join</td></tr>
-    <tr><td nowrap rowspan="2">🩺 <b>Diagnostics</b></td><td>Exportable in-app activity log for bug reports, written as each line happens: kept across launches, cleared every 12 hours and again at a ceiling of 10,000 lines</td></tr>
+    <tr><td nowrap rowspan="3">🩺 <b>Diagnostics</b></td><td>Exportable in-app activity log for bug reports, written as each line happens: kept across launches, cleared every 12 hours and again at a ceiling of 10,000 lines</td></tr>
+    <tr><td>Every build records, release as well as debug, and the Logs screen decides what: a log is most needed where a rebuild is least possible. The extensions write to the same file and each line names the one it came from</td></tr>
     <tr><td>About card with Facebook Plus and Facebook versions, the host app's bundle identifier, and the system and device — the identifier read from the running bundle, so a re-signed or rebranded build says so</td></tr>
     <tr><td nowrap rowspan="5">⬇️ <b>Downloads</b></td><td>Choose a quality before saving: every rung the video actually offers, not just HD/SD</td></tr>
     <tr><td>Lossless merge of Facebook's separate video and audio streams</td></tr>
@@ -45,8 +48,8 @@
     <tr><td>Save with add-only Photos access, without full-library permission (iOS 17+)</td></tr>
     <tr><td>Download manager with progress, cancel and retry</td></tr>
     <tr><td nowrap>👑 <b>Facebook Plus</b></td><td>Preview Meta's paid subscriber features without subscribing (including the Story diamond/heart reaction); Direct or Trial unlock, off by default with a warning</td></tr>
-    <tr><td nowrap rowspan="14">📰 <b>Feed</b></td><td>Remove ads &amp; sponsored posts across feed, video, Stories and Marketplace, and the pre-roll, mid-roll and pod breaks inside a video, which never reach a feed model at all. Also drops the ad posing as a comment that opens Messenger when tapped, and the extra one it adds to the comment count</td></tr>
-    <tr><td>Hide "People you may know", Group and Page suggestions</td></tr>
+    <tr><td nowrap rowspan="15">📰 <b>Feed</b></td><td>Remove ads &amp; sponsored posts across feed, video, Stories and Marketplace, and the pre-roll, mid-roll and pod breaks inside a video, which never reach a feed model at all. Also drops the ad posing as a comment that opens Messenger when tapped, and the extra one it adds to the comment count</td></tr>
+    <tr><td>Hide "People you may know", Group and Page suggestions, including the ones Marketplace puts between its listings</td></tr>
     <tr><td>Hide Reels in the feed, Top Stories tray, Threads promo</td></tr>
     <tr><td>Remove the Stories row that rides inside the feed, which is a separate unit from the tray pinned at the top</td></tr>
     <tr><td>Remove survey prompts ("Are you interested in this post?"), in the feed, in the modernized Reels viewer, and the Reels card Facebook files under show more / show less rather than under surveys</td></tr>
@@ -56,6 +59,7 @@
     <tr><td>Open a post's comments on All comments rather than Most relevant, so the ones Facebook filters out are there too</td></tr>
     <tr><td>Remove Recommendations: drops a suggested post on the flag Facebook's own "hide suggested posts" setting drops it on, rather than on bucket tokens the app has renamed before</td></tr>
     <tr><td>Hide AI Posts: the whole post goes, not the badge on it — both what Facebook detected as AI and what the creator disclosed, in the feed and in Reels</td></tr>
+    <tr><td>Start on Feeds: open the app on Facebook's own Feeds page, newest posts first, with Home one step back (off by default)</td></tr>
     <tr><td>Keep Your Place: come back to the feed where you left it instead of the top</td></tr>
     <tr><td>Hide Posts You Have Seen: a post scrolled past does not come back later in the same session. Only the session counts, so the first page after a cold start always renders in full</td></tr>
     <tr><td>Do Not Refresh On Return: coming back serves the feed you left rather than fetching a new one. Pull to refresh still does</td></tr>
@@ -68,8 +72,11 @@
     <tr><td nowrap rowspan="3">🔒 <b>Privacy</b></td><td>Block Telemetry: the ad-focus reports, the background ad prefetch and the screenshot-detection handlers are each held back behind their own gate</td></tr>
     <tr><td>Do Not Send Watch History: the queue of watched Reel and post ids is never flushed to the server. Reels you have seen may come back, which is the price</td></tr>
     <tr><td>Screenshot and screen-record detection cut where iOS hands the fact over: registration for both notifications is refused, so Swift observers are covered with the rest, and <code>-[UIScreen isCaptured]</code> answers no to anything that asks</td></tr>
-    <tr><td nowrap rowspan="9">🎬 <b>Reels</b></td><td>Full Screen Reels: one tap hides the overlay and the tab bar, and the reel fills the strip the bar leaves behind. Three sizes decide a reel and all three are raised together; raising fewer is what every earlier attempt got wrong</td></tr>
+    <tr><td nowrap rowspan="12">🎬 <b>Reels</b></td><td>Full Screen Reels: one tap hides the overlay and the tab bar, and the reel reaches the bottom of the window. Hiding the bar is not enough on its own, because its space stays reserved and the app's own background shows through it; the content is given that space back, which is also what lets the reel be measured at the full height</td></tr>
+    <tr><td>A reel opened from a link, a notification or a search is full screen too: that route hangs a sticky "Add a comment" bar at the foot of the player, and the video is pushed up by exactly its height until the bar goes</td></tr>
     <tr><td>The same tap takes Facebook's own player chrome with it: the Reels header, the search glass, the overflow button and the seek bar. Play / pause, the five-second skips and the tweak's own download, hide and PiP buttons stay</td></tr>
+    <tr><td>Hide Seek Bar: the progress bar stays off the screen on its own switch, with the eye untouched, and the strips that bring it back on a touch go with it</td></tr>
+    <tr><td>Force Maximum Quality: every video is played at the tallest rung its own ladder carries, rather than whatever the player settles on. The ladder itself is shortened, so the adaptive selectors have nothing lower to fall back to</td></tr>
     <tr><td>Keep the Reels tab where it was left: returning serves the pooled reels instead of refetching. Pull to refresh and reselecting the tab still fetch</td></tr>
     <tr><td>Hide the full-screen "Recommended" card shown between Reels</td></tr>
     <tr><td>Remove the full-page cards wedged between Reels: friend requests, people you may know, Marketplace, games and trending searches</td></tr>
@@ -87,7 +94,7 @@
   </tbody>
 </table>
 
-💡 **Dedicated Settings Page:** Access the full-screen tweak settings anytime by long-pressing any **tab bar item** (classic or modern liquid-glass bar), long-pressing the **"facebook" wordmark**, via the **left sidebar menu**, or through the **native Facebook settings entry**. Search the settings from the bar at the bottom of the page, and reach this repository from the button in the top right. Row titles automatically adjust font size and wrap cleanly across all screen sizes and Display Zoom levels.
+💡 **Dedicated Settings Page:** Access the full-screen tweak settings anytime by long-pressing any **tab bar item** (classic or modern liquid-glass bar), long-pressing the **"facebook plus" wordmark**, via the **left sidebar menu**, or through the **native Facebook settings entry**. Search the settings from the bar at the bottom of the page, and reach this repository from the button in the top right. Row titles automatically adjust font size and wrap cleanly across all screen sizes and Display Zoom levels.
 
 ---
 
@@ -167,17 +174,19 @@ This project requires [Theos](https://theos.dev) to build. Ensure you have it in
      `--rootless` / `--rootfull` / `--roothide` / `--trollfools`. See
      `python3 build.py --help` for the full set of flags (`--ipa`, `--install`,
      `--ssh`, `--both`, `--clean`, ...).
-   - `--debug` builds with the diagnostic trace compiled in, and its injected
-     `.ipa` also carries an on-device inspector so a sideloaded phone can be
-     read while it runs. The inspector is kept in `test/` at whatever its
-     latest release names and is fetched when that copy is missing, so a debug
-     build may reach the network; `FLEX_DEB=<path>` pins a different one. No
-     release build carries it.
-   - A debug build also carries two probes a release build does not have at all,
-     both on from the first launch: one naming every feed unit the model layer
-     materialises, the other every keychain call the app makes. Each costs real
-     time on a hot path, so turn the one you are not reading off in
-     **Settings → Logs**.
+   - The activity trace is compiled into **every** build, the tweak and both
+     extension shims alike, and what it records is chosen at runtime on the
+     settings page's **Logs** screen. There is no separate diagnostic build:
+     a log is most needed where a rebuild is least possible, on someone else's
+     phone and inside an extension that has no console.
+   - Two of those switches cost real time on a hot path, so they are off by
+     default and should be turned back off once read: **Log Feed Units**, which
+     names every unit the model layer materialises, and **Log Keychain**.
+   - `--debug` adds only the on-device inspector to the injected `.ipa`, so a
+     sideloaded phone can be read while it runs. The inspector is kept in
+     `test/` at whatever its latest release names and is fetched when that copy
+     is missing, so a debug build may reach the network; `FLEX_DEB=<path>` pins
+     a different one. No release build carries it.
    - To also produce an injected `.ipa`, place a decrypted Facebook `.ipa` at
      `test/com.facebook.Facebook.ipa` before running (optional: set `BUNDLE_ID=com.example.id`
      to install alongside the stock app; the tweak is bundle-id-agnostic).
@@ -193,9 +202,9 @@ This project requires [Theos](https://theos.dev) to build. Ensure you have it in
      | `trollfools` | `Facebook-Plus-v<version>-TrollFools.zip` (dylib + bundle) |
 
      A `--debug` build appends `-Debug` to every one of those names, and to the
-     injected `.ipa`, so a diagnostic build cannot be handed out as a release by
-     mistake. `FBPNotifyBridge.dylib` keeps its plain name in both: the
-     extension loads it by that name.
+     injected `.ipa`, so a build carrying the inspector cannot be handed out as
+     a release by mistake. `FBPNotifyBridge.dylib` and `FBPShareBridge.dylib`
+     keep their plain names in both: each extension loads its own by that name.
 
    - If a decrypted `.ipa` is present, injects the **rootless** build into it with
      `cyan` and writes `packages/Facebook-Plus-v<facebook-version>-rootless.ipa`.
@@ -207,8 +216,11 @@ This project requires [Theos](https://theos.dev) to build. Ensure you have it in
      - fakesigns every injected binary for sideloading;
      - builds `FBPNotifyBridge/src` and adds the resulting dylib to the app's
        `NotificationServiceExtension.appex` (see
-       [below](#-notifications-on-sideloaded-builds));
-       skip it with `NSE_BRIDGE=0 python3 build.py`.
+       [below](#-notifications-on-sideloaded-builds)), and `FBPShareBridge/src`
+       into `ShareExtension.appex`, without which the share sheet closes itself
+       when Facebook is picked in it
+       ([`FBPShareBridge/README.md`](FBPShareBridge/README.md));
+       skip both with `NSE_BRIDGE=0 python3 build.py`.
 
 
 <details>
@@ -249,6 +261,8 @@ ones are missing, and exports the result as JSON for a bug report.
 
 ```text
 ├── FBPNotifyBridge                # Slim dylib injected into NotificationServiceExtension.appex (session bridge)
+├── FBPShareBridge                 # Slim dylib injected into ShareExtension.appex: the container and keychain
+│                                  # redirects the share sheet needs, with no Substrate dependency (README inside)
 ├── Localizations                  # Translations (ar, bn, de, es, fr, hi, id, it, ja, ko, pl, pt-BR, ru, tr, vi, zh-Hans, zh-Hant)
 ├── OpenInFacebookSafariExtension  # Safari web extension built into PlugIns ("Open in Facebook")
 ├── resources                      # Assets (App icons, SVGs, and asset bundles)
@@ -278,6 +292,7 @@ ones are missing, and exports the result as JSON for a bug report.
 │   │   ├── HDR                    # Force SDR rendering app-wide (comprehensive EDR and headroom clamp)
 │   │   ├── Language               # UI language override hooks
 │   │   ├── Links                  # Open external links in default browser & inbound link bridge
+│   │   ├── Marketplace            # Group & Page suggestion units cleared from Marketplace's Relay responses
 │   │   ├── Notifications          # Newest-first sort that finds the date itself, full list, posting from the
 │   │   │                          # list on a push, and the page that checks why push arrives generic
 │   │   ├── OLED                   # True black dark mode that follows the iOS system appearance
