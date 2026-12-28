@@ -252,7 +252,7 @@
 "row.noailabels.title" = "Hide AI Posts";
 "row.noautorefresh.desc" = "Comes back to the feed you left instead of fetching a new one. Pull down when you want new posts.";
 "row.noautorefresh.title" = "Do Not Refresh On Return";
-"row.nomessengerbar.desc" = "Hides the \"Opens in Messenger\" bar under photo posts from Pages.";
+"row.nomessengerbar.desc" = "Hides what opens Messenger from a post: the bar under photos and albums, the message card in comments, and the buttons on links and shares.";
 "row.nomessengerbar.title" = "Remove Messenger Bar";
 "row.noseenposts.desc" = "Keeps posts you scrolled past out of the feed for the rest of the session. Close the app and they may come back.";
 "row.noseenposts.title" = "Hide Posts You Have Seen";
@@ -376,6 +376,8 @@
 "search.placeholder" = "Search settings";
 "row.glassnavbar.desc" = "Shows Facebook's own floating glass buttons at the top of the feed once the full bar scrolls away. Needs iOS 26 and a phone without a home button. Applies after Facebook is reopened.";
 "row.glassnavbar.title" = "Liquid Glass Navigation Bar";
+"row.glasssheets.desc" = "Draws the comment sheet and Facebook's action sheets on the glass iOS 26 draws, in place of the solid page. Sheets with nothing behind them stay solid, and so do older versions.";
+"row.glasssheets.title" = "Liquid Glass Sheets";
 "row.glasstabbar.desc" = "Replaces the solid pill behind the tab bar with the frosted glass iOS 26 draws. Older versions keep the solid bar.";
 "row.glasstabbar.title" = "Liquid Glass Tab Bar";
 "row.hidereelstab.desc" = "Takes Reels, called Video on some versions, out of the tab bar. Links to Reels still open.";

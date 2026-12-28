@@ -269,6 +269,8 @@
 "row.forcemaxquality.title" = "Forçar qualidade máxima";
 "row.glassnavbar.desc" = "Mostra os botões flutuantes de vidro do próprio Facebook no topo do feed quando a barra completa some ao rolar. Requer iOS 26 e um iPhone sem botão de Início. Vale após reabrir o Facebook.";
 "row.glassnavbar.title" = "Barra de navegação Liquid Glass";
+"row.glasssheets.desc" = "Desenha o painel de comentários e os menus de ações do Facebook no vidro do iOS 26, no lugar da página opaca. Painéis sem nada atrás continuam opacos, assim como as versões anteriores.";
+"row.glasssheets.title" = "Painéis Liquid Glass";
 "row.glasstabbar.desc" = "Substitui a cápsula opaca atrás da barra de abas pelo vidro fosco que o iOS 26 desenha. Versões mais antigas mantêm a barra opaca.";
 "row.glasstabbar.title" = "Barra de abas Liquid Glass";
 "row.hidereelstab.desc" = "Tira a aba Reels, chamada Vídeo em algumas versões, da barra de abas. Links para reels ainda abrem.";
@@ -308,7 +310,7 @@
 "row.nogroups.title" = "Remover sugestões de grupos";
 "row.nomainstories.desc" = "Oculta a barra principal de stories no topo do feed.";
 "row.nomainstories.title" = "Remover barra superior de stories";
-"row.nomessengerbar.desc" = "Oculta a barra \"Abre no Messenger\" abaixo das publicações com fotos das Páginas.";
+"row.nomessengerbar.desc" = "Oculta o que abre o Messenger a partir de uma publicação: a barra abaixo de fotos e álbuns, o cartão de mensagem nos comentários e os botões em links e compartilhamentos.";
 "row.nomessengerbar.title" = "Remover barra do Messenger";
 "row.nopymk.title" = "Ocultar “Pessoas que talvez você conheça”";
 "row.norecs.desc" = "Oculta as publicações sugeridas pelo algoritmo.";

@@ -269,6 +269,8 @@
 "row.forcemaxquality.title" = "Forcer la qualité maximale";
 "row.glassnavbar.desc" = "Affiche les boutons flottants en verre de Facebook en haut du fil une fois la barre complète masquée par le défilement. Nécessite iOS 26 et un iPhone sans bouton principal. S'applique après la réouverture de Facebook.";
 "row.glassnavbar.title" = "Barre de navigation Liquid Glass";
+"row.glasssheets.desc" = "Affiche le panneau des commentaires et les menus d’actions de Facebook sur le verre dessiné par iOS 26, à la place de la page opaque. Les panneaux sans rien derrière restent opaques, tout comme les versions antérieures.";
+"row.glasssheets.title" = "Panneaux Liquid Glass";
 "row.glasstabbar.desc" = "Remplace la capsule opaque derrière la barre d'onglets par le verre dépoli dessiné par iOS 26. Les versions plus anciennes conservent la barre opaque.";
 "row.glasstabbar.title" = "Barre d'onglets Liquid Glass";
 "row.hidereelstab.desc" = "Retire Reels, appelé Vidéo sur certaines versions, de la barre d’onglets. Les liens vers des Reels s’ouvrent toujours.";
@@ -308,7 +310,7 @@
 "row.nogroups.title" = "Supprimer les suggestions de groupes";
 "row.nomainstories.desc" = "Masque le bandeau principal des stories tout en haut du fil.";
 "row.nomainstories.title" = "Supprimer le bandeau supérieur de stories";
-"row.nomessengerbar.desc" = "Masque la barre « S’ouvre dans Messenger » sous les publications photo des Pages.";
+"row.nomessengerbar.desc" = "Masque ce qui ouvre Messenger depuis une publication : la barre sous les photos et albums, la carte de message dans les commentaires et les boutons des liens et partages.";
 "row.nomessengerbar.title" = "Supprimer la barre Messenger";
 "row.nopymk.title" = "Masquer “Vous connaissez peut-être”";
 "row.norecs.desc" = "Masque les publications suggérées par l’algorithme.";

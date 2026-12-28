@@ -269,6 +269,8 @@
 "row.forcemaxquality.title" = "Buộc chất lượng cao nhất";
 "row.glassnavbar.desc" = "Hiện các nút kính nổi của chính Facebook ở đầu bảng feed khi thanh đầy đủ đã cuộn khuất. Cần iOS 26 và iPhone không có nút Home. Áp dụng sau khi mở lại Facebook.";
 "row.glassnavbar.title" = "Thanh điều hướng Liquid Glass";
+"row.glasssheets.desc" = "Vẽ bảng bình luận và các bảng tác vụ của Facebook trên lớp kính của iOS 26 thay cho trang đặc. Những bảng không có gì phía sau vẫn giữ nền đặc, các phiên bản cũ cũng vậy.";
+"row.glasssheets.title" = "Trang tính Liquid Glass";
 "row.glasstabbar.desc" = "Thay viên thuốc đặc phía sau thanh tab bằng lớp kính mờ mà iOS 26 vẽ. Các phiên bản cũ hơn vẫn giữ thanh đặc.";
 "row.glasstabbar.title" = "Thanh tab Liquid Glass";
 "row.hidereelstab.desc" = "Bỏ Reels, có phiên bản gọi là Video, khỏi thanh tab. Liên kết đến reel vẫn mở được.";
@@ -308,7 +310,7 @@
 "row.nogroups.title" = "Xóa đề xuất nhóm";
 "row.nomainstories.desc" = "Ẩn thanh tin chính ở đầu bảng tin.";
 "row.nomainstories.title" = "Xóa thanh tin đầu bảng tin";
-"row.nomessengerbar.desc" = "Ẩn thanh \"Mở trong Messenger\" bên dưới bài viết có ảnh của Trang.";
+"row.nomessengerbar.desc" = "Ẩn những gì mở Messenger từ bài viết: thanh bên dưới ảnh và album, thẻ tin nhắn trong bình luận, và các nút trên liên kết và bài chia sẻ.";
 "row.nomessengerbar.title" = "Xóa thanh Messenger";
 "row.nopymk.title" = "Ẩn “Những người bạn có thể biết”";
 "row.norecs.desc" = "Ẩn các bài viết được đề xuất theo thuật toán.";

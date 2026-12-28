@@ -269,6 +269,8 @@
 "row.forcemaxquality.title" = "Höchste Qualität erzwingen";
 "row.glassnavbar.desc" = "Zeigt Facebooks eigene schwebende Glastasten oben im Feed, sobald die volle Leiste weggescrollt ist. Erfordert iOS 26 und ein iPhone ohne Home-Taste. Gilt nach erneutem Öffnen von Facebook.";
 "row.glassnavbar.title" = "Liquid Glass Navigationsleiste";
+"row.glasssheets.desc" = "Zeichnet das Kommentarblatt und Facebooks Aktionsblätter auf dem Glas von iOS 26 statt auf der undurchsichtigen Seite. Blätter ohne Inhalt dahinter bleiben undurchsichtig, ebenso ältere Versionen.";
+"row.glasssheets.title" = "Liquid Glass Blätter";
 "row.glasstabbar.desc" = "Ersetzt die undurchsichtige Kapsel hinter der Tab-Leiste durch das matte Glas von iOS 26. Ältere Versionen behalten die undurchsichtige Leiste.";
 "row.glasstabbar.title" = "Liquid Glass Tab-Leiste";
 "row.hidereelstab.desc" = "Entfernt Reels, in manchen Versionen „Video“, aus der Tab-Leiste. Links zu Reels öffnen sich weiterhin.";
@@ -308,7 +310,7 @@
 "row.nogroups.title" = "Gruppenvorschläge entfernen";
 "row.nomainstories.desc" = "Blendet die Haupt-Story-Leiste ganz oben im Feed aus.";
 "row.nomainstories.title" = "Oberen Story-Bereich entfernen";
-"row.nomessengerbar.desc" = "Blendet die Leiste „Wird in Messenger geöffnet“ unter Fotobeiträgen von Seiten aus.";
+"row.nomessengerbar.desc" = "Blendet aus, was Messenger aus einem Beitrag öffnet: die Leiste unter Fotos und Alben, die Nachrichtenkarte in Kommentaren und die Tasten an Links und geteilten Beiträgen.";
 "row.nomessengerbar.title" = "Messenger-Leiste entfernen";
 "row.nopymk.title" = "„Personen, die du vielleicht kennst“ entfernen";
 "row.norecs.desc" = "Blendet algorithmisch vorgeschlagene Beiträge aus.";
