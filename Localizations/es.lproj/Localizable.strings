@@ -269,6 +269,8 @@
 "row.forcemaxquality.title" = "Forzar la calidad máxima";
 "row.glassnavbar.desc" = "Muestra los botones flotantes de cristal del propio Facebook en la parte superior del feed cuando la barra completa se oculta al desplazarse. Requiere iOS 26 y un iPhone sin botón de inicio. Se aplica al volver a abrir Facebook.";
 "row.glassnavbar.title" = "Barra de navegación Liquid Glass";
+"row.glasssheets.desc" = "Dibuja la hoja de comentarios y las hojas de acciones de Facebook sobre el cristal de iOS 26, en lugar de la página opaca. Las hojas sin nada detrás siguen opacas, igual que las versiones anteriores.";
+"row.glasssheets.title" = "Hojas Liquid Glass";
 "row.glasstabbar.desc" = "Sustituye la cápsula opaca detrás de la barra de pestañas por el cristal esmerilado que dibuja iOS 26. Las versiones anteriores mantienen la barra opaca.";
 "row.glasstabbar.title" = "Barra de pestañas Liquid Glass";
 "row.hidereelstab.desc" = "Quita Reels, llamada Video en algunas versiones, de la barra de pestañas. Los enlaces a reels se siguen abriendo.";
@@ -308,7 +310,7 @@
 "row.nogroups.title" = "Eliminar sugerencias de grupos";
 "row.nomainstories.desc" = "Oculta la barra principal de historias en la parte superior del feed.";
 "row.nomainstories.title" = "Eliminar barra superior de historias";
-"row.nomessengerbar.desc" = "Oculta la barra «Se abre en Messenger» bajo las publicaciones con fotos de las páginas.";
+"row.nomessengerbar.desc" = "Oculta lo que abre Messenger desde una publicación: la barra bajo fotos y álbumes, la tarjeta de mensaje en los comentarios y los botones de enlaces y contenido compartido.";
 "row.nomessengerbar.title" = "Eliminar barra de Messenger";
 "row.nopymk.title" = "Ocultar “Personas que quizás conozcas”";
 "row.norecs.desc" = "Oculta las publicaciones sugeridas por el algoritmo.";

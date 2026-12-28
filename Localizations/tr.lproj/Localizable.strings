@@ -269,6 +269,8 @@
 "row.forcemaxquality.title" = "En Yüksek Kaliteyi Zorla";
 "row.glassnavbar.desc" = "Tam çubuk kaydırılıp gizlendiğinde akışın üstünde Facebook'un kendi yüzen cam düğmelerini gösterir. iOS 26 ve ana ekran düğmesi olmayan bir iPhone gerekir. Facebook yeniden açıldığında uygulanır.";
 "row.glassnavbar.title" = "Liquid Glass Gezinme Çubuğu";
+"row.glasssheets.desc" = "Yorum sayfasını ve Facebook'un işlem sayfalarını opak sayfa yerine iOS 26'nın çizdiği cam üzerinde gösterir. Arkasında bir şey olmayan sayfalar ve eski sürümler opak kalır.";
+"row.glasssheets.title" = "Liquid Glass Sayfalar";
 "row.glasstabbar.desc" = "Sekme çubuğunun arkasındaki opak kapsülü, iOS 26'nın çizdiği buzlu camla değiştirir. Daha eski sürümlerde opak çubuk kalır.";
 "row.glasstabbar.title" = "Liquid Glass Sekme Çubuğu";
 "row.hidereelstab.desc" = "Bazı sürümlerde Video adıyla geçen Reels'i sekme çubuğundan kaldırır. Reels bağlantıları açılmaya devam eder.";
@@ -308,7 +310,7 @@
 "row.nogroups.title" = "Grup Önerilerini Kaldır";
 "row.nomainstories.desc" = "Akışın en üstündeki ana hikâye çubuğunu gizler.";
 "row.nomainstories.title" = "Üst Hikâye Şeridini Kaldır";
-"row.nomessengerbar.desc" = "Sayfaların fotoğraflı gönderilerinin altındaki \"Messenger'da açılır\" çubuğunu gizler.";
+"row.nomessengerbar.desc" = "Bir gönderiden Messenger'ı açan öğeleri gizler: fotoğraf ve albümlerin altındaki çubuk, yorumlardaki mesaj kartı, bağlantı ve paylaşımlardaki düğmeler.";
 "row.nomessengerbar.title" = "Messenger Çubuğunu Kaldır";
 "row.nopymk.title" = "“Tanıyor Olabileceğin Kişiler”i Kaldır";
 "row.norecs.desc" = "Algoritmanın önerdiği gönderileri gizler.";

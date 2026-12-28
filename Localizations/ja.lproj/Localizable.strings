@@ -269,6 +269,8 @@
 "row.forcemaxquality.title" = "最高画質を強制";
 "row.glassnavbar.desc" = "通常のバーがスクロールで隠れたあと、フィード上部に Facebook 純正のフローティングガラスボタンを表示します。iOS 26 とホームボタンのない iPhone が必要です。Facebook を開き直すと適用されます。";
 "row.glassnavbar.title" = "Liquid Glass ナビゲーションバー";
+"row.glasssheets.desc" = "コメントシートとFacebookのアクションシートを、不透明なページの代わりにiOS 26が描画するガラスで表示します。背後に何もないシートと以前のバージョンは不透明のままです。";
+"row.glasssheets.title" = "Liquid Glass シート";
 "row.glasstabbar.desc" = "タブバー背後の不透明なピルを、iOS 26 が描く曇りガラスに置き換えます。それ以前のバージョンでは不透明なバーのままです。";
 "row.glasstabbar.title" = "Liquid Glass タブバー";
 "row.hidereelstab.desc" = "タブバーからリール（バージョンによっては「動画」）を外します。リールへのリンクは引き続き開けます。";
@@ -308,7 +310,7 @@
 "row.nogroups.title" = "グループの提案を削除";
 "row.nomainstories.desc" = "フィードの最上部にあるメインのストーリーズバーを非表示にします。";
 "row.nomainstories.title" = "上部ストーリーズバーを削除";
-"row.nomessengerbar.desc" = "ページの写真投稿の下に表示される「Messengerで開く」バーを非表示にします。";
+"row.nomessengerbar.desc" = "投稿からMessengerを開くものを非表示にします。写真とアルバムの下のバー、コメント内のメッセージカード、リンクやシェアのボタンが対象です。";
 "row.nomessengerbar.title" = "Messengerバーを削除";
 "row.nopymk.title" = "「知り合いかも」を非表示";
 "row.norecs.desc" = "アルゴリズムによるおすすめ投稿を非表示にします。";

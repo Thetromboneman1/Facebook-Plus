@@ -26,11 +26,12 @@
     </tr>
   </thead>
   <tbody>
-    <tr><td nowrap rowspan="7">🎨 <b>Appearance</b></td><td>OLED dark mode (true black) that follows your iOS Light / Dark setting, with an option to hide post dividers for a fully black feed</td></tr>
+    <tr><td nowrap rowspan="8">🎨 <b>Appearance</b></td><td>OLED dark mode (true black) that follows your iOS Light / Dark setting, with an option to hide post dividers for a fully black feed</td></tr>
     <tr><td>Disable HDR: force SDR rendering across all EDR paths, tone-mapping video layers to SDR and disabling HDR image views. On by default, because Facebook drives the display's EDR headroom for an HDR reel, so leaving and re-entering the app swings the brightness back and forth</td></tr>
     <tr><td>Alternate app icons</td></tr>
     <tr><td>Custom fonts from a bundled or imported <code>.ttf</code>/<code>.otf</code>, and an adjustable text size for any font, Facebook's own included</td></tr>
     <tr><td>Liquid Glass tab bar: the frosted material iOS 26 draws, in place of the solid pill (older versions keep the solid bar)</td></tr>
+    <tr><td>Liquid Glass sheets: Facebook's comment sheet and action sheets on the same iOS 26 glass, on a switch of their own. The tweak's settings, action sheet, welcome and update screens are glass there too</td></tr>
     <tr><td>Hide the Reels tab from the tab bar; links into Reels still open</td></tr>
     <tr><td>Liquid Glass navigation bar (off by default): Facebook's own floating glass buttons at the top of the feed once the full bar has scrolled away, on iOS 26 and phones without a home button</td></tr>
     <tr><td nowrap rowspan="2">🔊 <b>Audio</b></td><td>Keep Other Apps' Audio: passive feed videos stay muted so music or a podcast keeps playing, while a deliberate tap on a video, Reel or Story takes the sound</td></tr>
@@ -55,7 +56,7 @@
     <tr><td>Remove survey prompts ("Are you interested in this post?"), in the feed, in the modernized Reels viewer, and the Reels card Facebook files under show more / show less rather than under surveys</td></tr>
     <tr><td>Remove the affiliate / product banner: under a video post, in the comment sheet and on the Reel itself</td></tr>
     <tr><td>Hide the quick reaction strip above the comment box, with no empty gap left behind</td></tr>
-    <tr><td>Remove the "Opens in Messenger / Send message" bar a Page can hang under a photo post or an album</td></tr>
+    <tr><td>Remove what opens Messenger from a post: the "Send message" bar under photos and albums, the message card inside comments, and the buttons on links and shares</td></tr>
     <tr><td>Open a post's comments on All comments rather than Most relevant, so the ones Facebook filters out are there too</td></tr>
     <tr><td>Remove Recommendations: drops a suggested post on the flag Facebook's own "hide suggested posts" setting drops it on, rather than on bucket tokens the app has renamed before</td></tr>
     <tr><td>Hide AI Posts: the whole post goes, not the badge on it — both what Facebook detected as AI and what the creator disclosed, in the feed and in Reels</td></tr>
