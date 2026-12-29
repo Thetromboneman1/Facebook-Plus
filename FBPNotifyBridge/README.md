@@ -14,7 +14,7 @@ time.
 | | On a re-signed (sideloaded) build |
 |---|---|
 | Messenger messages and calls | **Detailed.** The extension launches, this bridge gives it the session, and the text appears: `NSE RAN … body 'You missed a call from Zhai.'` |
-| Likes, comments, replies, tags, mentions, friend requests | **Detailed, in every application state, and posted by the tweak rather than by Facebook.** Facebook's own delivery is a bare badge or a generic banner, and nothing here changes that; the sentence the user reads comes from `FBPLocalNotify.xm`, out of text Facebook has already fetched. See [Why Facebook's own delivery is still generic](#why-facebooks-own-delivery-is-still-generic) and [What does work](#what-does-work-and-is-worth-keeping). |
+| Likes, comments, replies, tags, mentions, friend requests | **Detailed in every application state, from one of two places.** Where the push carries the content encrypted (`ep` + `ki` keys) Facebook's own extension decrypts it and delivers the real title and body itself — measured on 2026-12-27, 0.48 s, `CONTENT REPLACED`. Where it carries only routing (`is` + `p`), nothing can be expanded and the sentence the user reads comes from `FBPLocalNotify.xm` instead, out of text Facebook has already fetched. See [Two content shapes, not one](#two-content-shapes-not-one). |
 | An original-entitlements install (TrollStore, or the `.deb` on a jailbroken App Store Facebook) | **Untouched.** The redirects stand down where Facebook's own entitlements are intact. |
 
 > [!IMPORTANT]
@@ -114,11 +114,115 @@ contentless. No text is matched, so no translation of the placeholder is
 needed, and a Messenger push, which carries a title and a different `nt`, can
 never be mistaken for one.
 
+A delivery of ours does not follow every placeholder, though: its banner may
+have gone out first, off the refresh an earlier push asked for; it may have been
+read on another device; or its row may not be in the list yet. `fbpNotifySettle`
+looks two seconds after each load. If a placeholder is still standing the list is
+asked once more, for a late row, and after that a placeholder comes down only if
+it arrived within fifteen seconds of an event already announced or read.
+
 There is no earlier place to do this. Suppressing a push before it is shown
 needs `com.apple.developer.usernotifications.filtering`, which no certificate
 available to this project grants, and
 `-userNotificationCenter:willPresentNotification:` is only consulted while the
 app is in the foreground. These arrive in the background.
+
+### Two content shapes, not one
+
+Measured on 2026-12-27, with the extension running and this bridge inside it.
+The same account receives both of these, and they behave nothing alike:
+
+```
+NSE RAN for request 10177134090980790 — incoming body 'You have a new notification.'
+NSE payload keys: aps,ep,ki,pim,pnid
+NSE RESULT after 0.48s: CONTENT REPLACED
+  — title 'Official International Queen Fan Club'
+    body  'You were mentioned in this comment: "…"'
+
+NSE RAN for request 5FB68D99-3A3C-4B4E-88DC-2E17E6E8CE61 — incoming body 'You have a new notification.'
+NSE payload keys: aps,is,p,pim,pnid
+NSE RESULT after 0.02s: UNCHANGED (expansion failed)
+```
+
+`ep` is the content, encrypted, and `ki` the key it was encrypted under. That
+one Facebook's own `FBNotificationService` opens locally, and it opens it on a
+re-signed build, because this bridge has already given the extension the
+keychain and the App Group it needs. Nothing else is required and nothing is
+fetched: 0.48 s is decryption, not a round trip.
+
+The `is` + `p` shape carries no content at all. Nought point nought two seconds
+is Facebook's extension looking and finding nothing to open. **This is the
+notification that stays generic**, and it is the one the tweak's own posting
+exists for. Both arrive for the same event when the event has content; only the
+second arrives when it does not.
+
+So the earlier conclusion in this file — that Facebook's delivery is generic
+because the extension never gets a session — is wrong twice over. The extension
+gets its session, and for one of the two shapes that is enough.
+
+### Reading a capture of the two shapes
+
+`pim.nt` cannot sort them. Every contentless push captured so far calls itself
+`badge_update`, whatever the event was, so a mention that arrives both ways is
+listed under two names and each name still looks as if it only ever arrives one
+way. If sealed pushes turn out to use `badge_update` as well, that one name shows
+both every time. Either way the answer is the same whatever the cause is.
+
+What does tell them apart is what became of each push. `NSE push kind` and
+`NSE RESULT` carry the same request id:
+
+| In the log | What it means |
+|---|---|
+| `ep=1`, then `CONTENT REPLACED` | Sealed, and opened. Nothing to fix. |
+| `ep=1`, then `UNCHANGED (sealed content not opened)` | Sealed, and this install could not open it. **This is the one that can be fixed here.** |
+| `ep=0` on an install that gets `ep=1` in the same capture | The server holds a key for this install and left the content out, so a missing key is not the reason. |
+| `ep=0` every time | No sealed content for this install at all. Its key registration is the next thing to look at. |
+| No `NSE` line, and `PUSH SHAPE` says `mutable-content=0` | iOS never started the extension. The push says nothing about keys. |
+
+To learn whether one type arrives both ways, the type has to come from outside
+the push. From a second account, cause one event at a time, at least 30 seconds
+apart, and write down what it was and when. Do each type three times or more. The
+`pim=[…]` and `p=[…]` lists are names only, and are there in case a contentless
+push names its event somewhere else.
+
+`UNCHANGED (expansion failed)` in the older captures above is the same line from
+before the two cases were told apart.
+
+### Why a refresh of ours brought back the same rows
+
+The tweak's answer to an `is` + `p` push is to ask the notifications list to
+refresh and then read the text off the new row. In the 12:27 capture that ask
+ran three times and each time the list came back with the same seven rows, the
+newest of them hours old, so nothing was posted and the generic banner stood.
+
+That capture was taken on the v1.1.5 build, which is before the burst-tail fix
+but already carries the cache flag described below unchanged — and no ask in it
+was ever held off, so every push did get its own refresh. Holding off the end of
+a burst is therefore not what left those three banners generic.
+
+The reason is the cache flag, and it was ours. `-[FBNotificationsDataObservable
+refreshWithReason:loadSize:shouldClearCache:]` dispatches a block, at
+`0x1af1f38` in `FBSharedFramework`:
+
+```
+0x01af1f54   ldr  x2, [x23, 0x28]    ; reason
+0x01af1f58   sub  x8, x2, 6
+0x01af1f5c   cmp  x8, 3
+0x01af1f60   b.lo 0x01af1f6c         ; reason 6, 7 or 8 → clear
+0x01af1f64   ldrb w8, [x23, 0x38]    ; shouldClearCache
+0x01af1f68   tbz  w8, 0, 0x01af1fc0  ; NO → straight to the tail
+…
+0x01af1fb8   (the clear path walks -_inMemoryRowCacheTokens, invalidating each)
+0x01af1fc0   ldr  x3, [x23, 0x30]    ; loadSize
+0x01af1fcc   bl   …                  ; -_refreshWithReason:loadSize:isRetry:
+```
+
+Only the clear path invalidates the in-memory row cache tokens; the worker is
+then called either way, with the same reason and load size. The tweak replayed
+Facebook's own reason — 1 or 4, never 6 to 8 — and passed `NO`, which is the one
+combination that lets the answer come back out of the rows already held.
+Nothing is deleted on the clear path: the tokens are what send the next query
+to the network. The ask now passes `YES`.
 
 ### What is not the problem
 
@@ -746,11 +850,12 @@ being fixed one at a time rather than in one sweep.
 
 | | What happens | Where it is |
 |---|---|---|
-| **Mark all as read is slow** | On the notifications page the rows do not turn read at once; they do a while later. Whether the page hooks cause it is **untested** — the one capture that could have said was taken with both toggles on. The index-based row update was suspected and cleared: `_handleConsistencyUpdateForNotification:sourceStatus:` searches for the index and compares it against `NSNotFound`, so reordering the backing array does not corrupt it. | `FBPNotifListSort.xm`, `FBPNotifListOrder.xm` |
-| **Nothing is posted while the app is in use** | Deliberate, but it means a notification that arrives while the user is in the app is held until some later load rather than shown when they put the phone down. | `fbpNotifyPost` |
+| **Two readable banners when the extension succeeds** | Where the push carries `ep` + `ki`, Facebook's own extension decrypts the content and delivers the real title and body itself, and the tweak then posts the same event from the list. Neither of the two is a placeholder, so nothing takes either down, and now that ours carries a title and the actor's picture the pair read alike. No key ties them: Facebook delivers under a numeric id of its own, `-notifId` on the row is a different number, and the row's graph id came back empty on device. The route left is the bridge recording its own successful expansions in the shared container for the app to read before it posts. | `fbpNotifyClearPlaceholder`, `FBPNotifyBridge.mm` |
+| **Nothing is posted while the app is in use** | Deliberate. A push that arrives then is remembered, and the list is asked again when the app is put down, so the banner comes a moment after. What was already seen in the notifications list stays quiet, and anything older than fifteen minutes by then is not announced. | `fbpReadListWhenPutDown`, `fbpNotifyPost` |
 | **The end of a burst can be up to 20 seconds late** | The refresh is asked for at most once every 20 seconds, since every ask is a network round trip. A push that lands inside that window is covered by one more ask at the end of it, with the process held awake until then. If iOS suspends the process anyway, that ask runs the next time it wakes. The held ask has not been measured on a device. | `fbpAskAgainAfter` |
-| **A wake with no rows in hand asks for nothing** | The first guard. It leans on Facebook refreshing by itself on a cold launch, which it does, but a wake that is neither cold nor holding rows posts nothing. | same |
-| **The banner has no title** | The whole sentence is the body, so iOS draws the app name as the header. It reads like Facebook's own, but a title would read better. | same |
+| **A wake with no list yet is up to 6 seconds late** | With no rows or no session in hand, Facebook is given six seconds to load the list by itself, which it does on a cold launch. If it has not asked by then the tweak does. Not measured on a device. | `fbpLookAgainLater` |
+| **"You have a new notification" can still stand** | When the push brings no row at all: the list is asked twice and the placeholder is then left, since it is all there is. The same when iOS does not wake the app, which is what Low Power Mode, Background App Refresh being off, or closing the app from the app switcher do. | `fbpNotifySettle` |
+| **A banner can come without its title, picture or link** | The title is the first name Facebook sets in bold in the sentence, the picture is the one its row shows, and the tap follows the link its row follows. A sentence that names nobody has no title, a picture that takes over three seconds is left out rather than holding the banner back, and a tap with no link opens the app. All three were read out of the 591 binary, and worked on a sideloaded 591.0.0 on 27 December 2026. | `fbpNotifyName`, `fbpNotifyPicture`, `fbpNotifyLink` |
 | **None of it is tested on a jailbroken install** | The redirect layer stands down there and the device has been off the network for every build since this work started, so the whole chain is unmeasured on original entitlements. | — |
 | **The registration diff was never run** | Still the only test that would explain Facebook's own behaviour rather than work around it. Not what the user's experience waits on any more. | [The one test left](#the-one-test-left-and-it-is-not-a-code-change) |
 
@@ -770,8 +875,3 @@ being fixed one at a time rather than in one sweep.
 - The Rust payload parser's use of `aps.mutable-content` disappears into outlined
   helpers, so it is read but not proven to be logging-only.
 - Server-side allowlisting is invisible from any binary and always will be.
-
-## Cosmetic
-
-The notification carries no image, and its tap opens the app rather than the
-post.

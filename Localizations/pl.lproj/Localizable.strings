@@ -269,6 +269,8 @@
 "row.forcemaxquality.title" = "Wymuś najwyższą jakość";
 "row.glassnavbar.desc" = "Pokazuje własne pływające szklane przyciski Facebooka u góry aktualności, gdy pełny pasek zniknie podczas przewijania. Wymaga iOS 26 i iPhone'a bez przycisku Początek. Działa po ponownym otwarciu Facebooka.";
 "row.glassnavbar.title" = "Pasek nawigacji Liquid Glass";
+"row.glasssheets.desc" = "Rysuje arkusz komentarzy i arkusze akcji Facebooka na szkle z iOS 26 zamiast na jednolitej stronie. Arkusze, za którymi nic nie ma, pozostają jednolite, podobnie jak starsze wersje.";
+"row.glasssheets.title" = "Arkusze Liquid Glass";
 "row.glasstabbar.desc" = "Zastępuje nieprzezroczystą pigułkę za paskiem zakładek mrożonym szkłem rysowanym przez iOS 26. Starsze wersje zachowują nieprzezroczysty pasek.";
 "row.glasstabbar.title" = "Pasek zakładek Liquid Glass";
 "row.hidereelstab.desc" = "Usuwa zakładkę Reels, w niektórych wersjach Wideo, z paska zakładek. Linki do rolek nadal się otwierają.";
@@ -308,7 +310,7 @@
 "row.nogroups.title" = "Usuń sugestie grup";
 "row.nomainstories.desc" = "Ukrywa główny pasek relacji na samej górze aktualności.";
 "row.nomainstories.title" = "Usuń górny pasek relacji";
-"row.nomessengerbar.desc" = "Ukrywa pasek „Otwiera się w Messengerze” pod postami ze zdjęciami ze stron.";
+"row.nomessengerbar.desc" = "Ukrywa to, co otwiera Messengera z posta: pasek pod zdjęciami i albumami, kartę wiadomości w komentarzach oraz przyciski przy linkach i udostępnieniach.";
 "row.nomessengerbar.title" = "Usuń pasek Messengera";
 "row.nopymk.title" = "Ukryj „Osoby, które możesz znać”";
 "row.norecs.desc" = "Ukrywa posty sugerowane algorytmicznie.";

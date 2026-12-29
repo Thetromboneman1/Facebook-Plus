@@ -12,6 +12,7 @@
 #import "FBPNotifyDiagnostics.h"
 #import "FBPPrefs.h"
 #import "FBPResources.h"
+#import "FBPGlass.h"
 #import "FBPAlert.h"
 #import "FBPSheet.h"
 #import "FBPToast.h"
@@ -145,7 +146,7 @@ static UIImage *FBPSettingsIcon(NSString *name) {
 - (instancetype)initWithStyle:(UITableViewCellStyle)style
               reuseIdentifier:(NSString *)reuseIdentifier {
     if ((self = [super initWithStyle:style reuseIdentifier:reuseIdentifier])) {
-        self.backgroundColor = FBPCardColor();
+        self.backgroundColor = FBPRowColor();
         self.clipsToBounds = YES;
         self.contentView.clipsToBounds = NO;
 
@@ -421,7 +422,6 @@ static const CGFloat kFBPFooterInsetBottom = 8.0;
     [super viewDidLoad];
     // Pin a fixed dark appearance so the host app's theme can never shift it.
     self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
-    self.view.backgroundColor = FBPPanelColor();
     self.view.tintColor = FBPTintColor();
 
     // Turn off self-sizing for headers and footers. Left on, UIKit sizes a
@@ -437,10 +437,7 @@ static const CGFloat kFBPFooterInsetBottom = 8.0;
     // frame over whatever was behind during a push/present, which read as the
     // background arriving late and a janky slide. A backgroundView keeps the
     // surface solid through overscroll as well.
-    self.tableView.backgroundColor = FBPPanelColor();
-    UIView *panelBackground = [[UIView alloc] init];
-    panelBackground.backgroundColor = FBPPanelColor();
-    self.tableView.backgroundView = panelBackground;
+    FBPInstallPanel(self.tableView);
     self.tableView.separatorInset = UIEdgeInsetsZero;      // full-width hairlines
     self.tableView.separatorColor = [UIColor colorWithWhite:1 alpha:0.08];
     if (@available(iOS 15.0, *)) self.tableView.sectionHeaderTopPadding = 0;
@@ -448,14 +445,7 @@ static const CGFloat kFBPFooterInsetBottom = 8.0;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight = 56;
 
-    UINavigationBarAppearance *appearance = [[UINavigationBarAppearance alloc] init];
-    [appearance configureWithOpaqueBackground];
-    appearance.backgroundColor = FBPPanelColor();
-    appearance.shadowColor = UIColor.clearColor;
-    appearance.titleTextAttributes = @{
-        NSForegroundColorAttributeName : UIColor.whiteColor,
-        NSFontAttributeName : FBPFont(20, UIFontWeightSemibold),
-    };
+    UINavigationBarAppearance *appearance = FBPNavigationAppearance(20);
     self.navigationController.navigationBar.standardAppearance = appearance;
     self.navigationController.navigationBar.scrollEdgeAppearance = appearance;
     self.navigationController.navigationBar.compactAppearance = appearance;
@@ -465,6 +455,11 @@ static const CGFloat kFBPFooterInsetBottom = 8.0;
     // reachable from wherever the user happens to be.
     self.navigationItem.rightBarButtonItem =
         FBPRepositoryBarButtonItem(self, @selector(openRepository));
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    FBPLayoutGlassCards(self.tableView);
 }
 
 - (void)openRepository {
@@ -1100,6 +1095,7 @@ static NSArray<NSDictionary *> *FBPCategoryCatalog(void) {
             ]),
             FBPSection(nil, @[
                 FBPSwitchRow(FBPKeyGlassTabBar, FBPL(@"row.glasstabbar.title"), FBPL(@"row.glasstabbar.desc"), @"circle.hexagongrid"),
+                FBPSwitchRow(FBPKeyGlassSheets, FBPL(@"row.glasssheets.title"), FBPL(@"row.glasssheets.desc"), @"rectangle.bottomhalf.inset.filled"),
                 FBPSwitchRow(FBPKeyGlassNavBar, FBPL(@"row.glassnavbar.title"), FBPL(@"row.glassnavbar.desc"), @"menubar.rectangle"),
                 FBPSwitchRow(FBPKeyDisableHDR, FBPL(@"row.disablehdr.title"), FBPL(@"row.disablehdr.desc"), @"sun.max"),
             ]),

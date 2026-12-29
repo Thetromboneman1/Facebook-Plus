@@ -63,7 +63,7 @@ extern NSString *const FBPKeyNoTelemetry;       // Hold back the background ad a
 extern NSString *const FBPKeyNoWatchHistory;    // Stop reporting which Reels were watched
 extern NSString *const FBPKeyNoCommentProductBanner; // Remove the affiliate/product link banner in the comment sheet
 extern NSString *const FBPKeyNoCommentEmojiBar; // Remove the quick reaction emoji bar above the comment composer
-extern NSString *const FBPKeyNoMessengerBar;    // Remove the "Opens in Messenger" bar under a Page's photo post
+extern NSString *const FBPKeyNoMessengerBar;    // Remove the bars, cards and links that open Messenger from a post or its comments
 extern NSString *const FBPKeyAllComments;       // Open a post's comments on All comments rather than Most relevant
 extern NSString *const FBPKeyNoReelsRecommended; // Remove the "Recommended" mid-card interstitial in Reels
 extern NSString *const FBPKeyNoReelsSearchBar;  // Remove the search suggestion bar under a reel's description
@@ -101,6 +101,7 @@ extern NSString *const FBPKeyHideSidebarUpgrades;     // Hide the "Upgrades" row
 extern NSString *const FBPKeyHideSidebarAlsoFromMeta; // Hide the "Also from Meta" row in the left menu
 extern NSString *const FBPKeyGlassTabBar;       // Liquid glass behind the floating tab bar (iOS 26+)
 extern NSString *const FBPKeyHideReelsTab;      // Take the Reels / Video tab out of the tab bar
+extern NSString *const FBPKeyGlassSheets;       // Liquid glass behind Facebook's comment and action sheets (iOS 26+)
 extern NSString *const FBPKeyGlassNavBar;       // Facebook's own floating glass navigation bar on the feed (iOS 26+)
 extern NSString *const FBPKeyDisableHDR;        // Force SDR rendering (clamp HDR photos and video)
 extern NSString *const FBPKeyFont;              // Chosen UI font family ("" / unset = original)
@@ -181,6 +182,7 @@ void FBPSetFontScopeActive(BOOL active);
 /// in FBPFeedHooks, so that model stays hooked exactly once.
 #ifdef __cplusplus
 extern "C" BOOL FBPModelIsBlockedAd(id model);
+extern "C" BOOL FBPModelIsMessengerLink(id model);   // FBPFeedMessengerBarHooks.xm
 #else
 extern BOOL FBPModelIsBlockedAd(id model);
 #endif
